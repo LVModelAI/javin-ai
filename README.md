@@ -45,6 +45,12 @@ An open-source, no-nonsense AI search and assistant for crypto and blockchain. J
 
 Issues and PRs are welcome! Please open an issue to discuss substantial changes. Make sure to run linting and formatters before submitting:
 
+```bash
+pnpm lint
+pnpm test
+pnpm build
+```
+
 ---
 
 ## License
