@@ -84,7 +84,7 @@ export function SuggestedActions({
       {categories.map(({ title, description, prompts }) => (
         <section
           key={title}
-          className="relative flex flex-col md:[&:not(:first-child)]:before:absolute md:[&:not(:first-child)]:before:inset-y-0 md:[&:not(:first-child)]:before:-left-6 md:[&:not(:first-child)]:before:border-l"
+          className="relative flex flex-col md:[&:not(:first-child)]:before:absolute md:[&:not(:first-child)]:before:inset-y-0 md:[&:not(:first-child)]:before:-left-6 md:[&:not(:first-child)]:before:border-l before:border-border"
         >
           <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
           <p className="mb-4 mt-0.5 text-[15px] text-muted-foreground">
