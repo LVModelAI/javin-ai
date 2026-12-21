@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useWindowSize } from "usehooks-ts";
 import { User } from "next-auth";
 import { useTheme } from "next-themes";
-import TextStrip from "@/components/text-strip";
+import { Button } from "@/components/ui/button";
 import { SidebarUserNav } from "@/components/sidebar-user-nav";
 
 export default function VerifyPageHeader({
@@ -45,15 +45,14 @@ export default function VerifyPageHeader({
                 <SidebarUserNav user={user} />
               </div>
             ) : (
-              <button
-                type="button"
-                className="border py-1 rounded bg-gray-900 dark:bg-zinc-50 text-white dark:text-black font-semibold text-sm px-3"
+              <Button
+                className="rounded-lg font-semibold"
                 onClick={() => {
                   router.push("/login");
                 }}
               >
-                Login
-              </button>
+                Log in
+              </Button>
             )}
           </div>
         </div>
@@ -66,7 +65,6 @@ export default function VerifyPageHeader({
         />
       )} */}
       </header>
-      <TextStrip />
     </div>
   );
 }

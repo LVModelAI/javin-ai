@@ -47,12 +47,12 @@ interface ChatModel {
 export const chatModels: Array<ChatModel> = [
   {
     id: "gpt-5-2025-08-07",
-    name: "Gpt 5",
+    name: "GPT-5",
     description: "Large model for complex, multi-step tasks",
   },
   {
     id: "gpt-5-mini-2025-08-07",
-    name: "Gpt 5 Mini",
+    name: "GPT-5 mini",
     description: "Small model for fast, lightweight tasks",
   },
   {
@@ -62,12 +62,12 @@ export const chatModels: Array<ChatModel> = [
   },
   {
     id: "gpt-4o-mini",
-    name: "Gpt 4o mini",
+    name: "GPT-4o mini",
     description: "Small model for fast, lightweight tasks",
   },
   {
     id: "gpt-4o",
-    name: "Gpt 4o",
+    name: "GPT-4o",
     description: "Large model for complex, multi-step tasks",
   },
   {

@@ -65,8 +65,10 @@ function PureMessages({
       id="chat-scroll"
       ref={scrollRef}
       // ref={messagesContainerRef}
-      className={`relative flex flex-col min-w-0 gap-6 w-screen md:w-full overflow-y-scroll custom-scrollbar pt-4 ${
-        messages.length === 0 ? "" : "flex-1"
+      className={`relative flex flex-col min-w-0 gap-6 pt-4 ${
+        messages.length === 0
+          ? "w-full shrink-0"
+          : "w-screen md:w-full overflow-y-scroll custom-scrollbar flex-1"
       }`}
     >
       {messages.length === 0 && <Overview />}

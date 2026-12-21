@@ -57,7 +57,7 @@ export function ModelSelector({
         <DropdownMenuTrigger
           asChild
           className={cn(
-            "w-fit data-[state=open]:bg-accent bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-200 data-[state=open]:text-accent-foreground rounded-full",
+            "w-fit data-[state=open]:bg-accent bg-transparent border data-[state=open]:text-accent-foreground rounded-[9px]",
             className
           )}
         >
@@ -68,7 +68,7 @@ export function ModelSelector({
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
-          className="min-w-[300px] bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-200"
+          className="min-w-[300px] bg-popover border text-popover-foreground"
         >
           {chatModels.map((chatModel) => {
             const { id } = chatModel;
