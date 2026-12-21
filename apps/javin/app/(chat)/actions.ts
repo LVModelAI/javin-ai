@@ -8,7 +8,7 @@ import {
   updateChatVisiblityById,
 } from "@/lib/db/queries";
 import { VisibilityType } from "@/components/visibility-selector";
-import { myProvider } from "@javin/shared/lib/ai/models";
+import { myProvider, resolveChatModel } from "@javin/shared/lib/ai/models";
 import { SearchGroupId } from "@javin/shared/lib/utils/utils";
 import { logInfo, logObjects } from "@javin/shared/lib/utils/logging";
 // import webpush from 'web-push'
@@ -22,15 +22,9 @@ export async function checkLegacyChatModelCookie() {
   const cookieStore = await cookies();
   const legacyChatModel = cookieStore.get("chat-model");
   if (!legacyChatModel) return;
-  // Check if the cookie value is one of the legacy chat models
-  logObjects("Legacy chat model cookie found:", legacyChatModel.value);
-  if (legacyChatModel?.value === "chat-model-small") {
-    cookieStore.delete("chat-model");
-    cookieStore.set("chat-model", "gpt-5-mini-2025-08-07");
-  }
-  if (legacyChatModel?.value === "chat-model-large") {
-    cookieStore.delete("chat-model");
-    cookieStore.set("chat-model", "gpt-5-2025-08-07");
+  const currentModel = resolveChatModel(legacyChatModel.value);
+  if (currentModel !== legacyChatModel.value) {
+    cookieStore.set("chat-model", currentModel);
   }
 }
 

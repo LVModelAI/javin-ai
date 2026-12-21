@@ -165,15 +165,15 @@ export const getAllToolsWithConfigs = ({
     getSiteContent,
     // on_chain evm
     getEvmOnchainDataUsingZerion: getEvmOnchainDataUsingZerion(
-      "gpt-5-mini-2025-08-07"
+      "gpt-5.4-mini"
     ),
     getEvmWalletPositionsUsingZerion,
     getEvmOnchainDataUsingBlockscout:
-      getEvmOnchainDataUsingBlockscout("gpt-5-mini-2025-08-07"),
+      getEvmOnchainDataUsingBlockscout("gpt-5.4-mini"),
     getEvmMultiChainWalletPortfolio,
     searchEvmTokenMarketData,
-    translateTransactions: translateTransactions("gpt-5-mini-2025-08-07"),
-    defiLlama: defiLlama("gpt-5-mini-2025-08-07"),
+    translateTransactions: translateTransactions("gpt-5.4-mini"),
+    defiLlama: defiLlama("gpt-5.4-mini"),
     // solana
     snsToAddress,
     getSolanaChainWalletPortfolio,

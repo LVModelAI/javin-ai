@@ -5,7 +5,10 @@ import { auth } from "@/app/(auth)/auth";
 import { Chat } from "@/components/chat";
 import { getChatById, getMessagesByChatId } from "@/lib/db/queries";
 import { convertToUIMessages } from "@/lib/utils";
-import { DEFAULT_CHAT_MODEL } from "@javin/shared/lib/ai/models";
+import {
+  DEFAULT_CHAT_MODEL,
+  resolveChatModel,
+} from "@javin/shared/lib/ai/models";
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -55,7 +58,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       <Chat
         id={chat.id}
         initialMessages={convertToUIMessages(messagesFromDb)}
-        selectedChatModel={chatModelFromCookie.value}
+        selectedChatModel={resolveChatModel(chatModelFromCookie.value)}
         selectedVisibilityType={chat.visibility}
         isReadonly={session?.user?.id !== chat.userId}
         user={session?.user}

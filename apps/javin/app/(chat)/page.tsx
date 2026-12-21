@@ -1,6 +1,9 @@
 import { cookies } from "next/headers";
 import { Chat } from "@/components/chat";
-import { DEFAULT_CHAT_MODEL } from "@javin/shared/lib/ai/models";
+import {
+  DEFAULT_CHAT_MODEL,
+  resolveChatModel,
+} from "@javin/shared/lib/ai/models";
 import { generateUUID } from "@javin/shared/lib/utils/utils";
 import { auth } from "@/app/(auth)/auth";
 
@@ -31,7 +34,7 @@ export default async function Page() {
         key={id}
         id={id}
         initialMessages={[]}
-        selectedChatModel={modelIdFromCookie.value}
+        selectedChatModel={resolveChatModel(modelIdFromCookie.value)}
         selectedVisibilityType="private"
         isReadonly={false}
         user={session?.user}
