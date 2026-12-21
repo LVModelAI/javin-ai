@@ -30,6 +30,7 @@ import { ModelSelector } from "./model-selector";
 import { GroupSelector } from "./GroupSelector";
 import { ChevronDown } from "lucide-react";
 import * as Sentry from "@sentry/nextjs";
+import { useRouter } from "next/navigation";
 
 function PureAttachmentsButton({
   fileInputRef,
@@ -165,6 +166,7 @@ function PureMultimodalInput({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
+  const router = useRouter();
   useEffect(() => {
     if (textareaRef.current) {
       adjustHeight();
@@ -223,10 +225,13 @@ function PureMultimodalInput({
   };
 
   const submitForm = useCallback(() => {
-    // Guest chats can't be reopened by URL, so guests stay on the homepage.
-    if (user) {
-      window.history.replaceState({}, "", `/chat/${chatId}`);
+    if (!user || !user.email) {
+      //redirect to login page
+      router.push("/login");
+      toast.error("Please login to continue", { position: "bottom-center" });
+      return;
     }
+    window.history.replaceState({}, "", `/chat/${chatId}`);
 
     handleSubmit(undefined, {
       body: {

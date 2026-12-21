@@ -11,9 +11,7 @@ import {
   getGroupConfig,
 } from "@javin/shared/lib/ai/prompts";
 import { logObjects, logInfo } from "@javin/shared/lib/utils/logging";
-import { getGuestId, GUEST_MAX_REQUEST_CHARS } from "@/lib/guest";
 import {
-  claimGuestMessage,
   decrementRemainingMessageCount,
   deleteChatById,
   getChatById,
@@ -51,63 +49,46 @@ export async function POST(request: Request) {
   // logObjects("Search group:", group);
 
   const session = await auth();
-  const isGuest = !session?.user?.id;
-  const userId = session?.user?.id ?? getGuestId(request);
+  if (!session || !session.user || !session.user.id) {
+    console.error("User not authenticated.");
+    return new Response("Please login to start chatting!", { status: 401 });
+  }
   // logObjects("User session:", session.user);
 
   const { tools: activeTools, systemPrompt } = await getGroupConfig(group);
   // logObjects("Group configuration loaded. Active tools:", activeTools);
   // logInfo("System prompt:", systemPrompt);
 
+  const users = await getUserById(session.user.id!);
+  const user_info = users[0];
+  // logObjects("Retrieved user info:", user_info);
+
+  if (user_info.dailyMessageRemaining <= 0) {
+    if (user_info.tier === "free") {
+      console.warn(`User ${user_info.email} blocked: message limit exceeded`);
+      return new Response(
+        `Free Tier limit of ${process.env.FREE_USER_MESSAGE_LIMIT} messages/day reached! Upgrade to PRO for more usage and other perks!`,
+        { status: 403 }
+      );
+    } else {
+      console.warn(`User ${user_info.email} reached high demand limits.`);
+      return new Response(
+        `We're experiencing exceptionally high demand. Please hang tight as we work on scaling our systems!`,
+        { status: 403 }
+      );
+    }
+  }
+
   const userMessage = getMostRecentUserMessage(messages);
   if (!userMessage) {
     console.error("No user message found in the request.");
     return new Response("No user message found", { status: 400 });
   }
+  // logObjects("Most recent user message:", userMessage);
 
   const chat = await getChatById({ id });
-  if (chat && chat.userId !== userId) {
+  if (chat && chat.userId !== session.user.id) {
     return new Response("Chat not found", { status: 404 });
-  }
-
-  if (isGuest) {
-    if (JSON.stringify(messages).length > GUEST_MAX_REQUEST_CHARS) {
-      return new Response("Log in to continue a conversation this long.", {
-        status: 413,
-      });
-    }
-    const claim = await claimGuestMessage(userId);
-    if (claim === "guest-limit") {
-      return new Response(
-        "You've used today's free questions. Log in to keep going, it's free.",
-        { status: 403 }
-      );
-    }
-    if (claim === "total-limit") {
-      return new Response(
-        "Free questions have run out for today. Log in to keep going, it's free.",
-        { status: 403 }
-      );
-    }
-  } else {
-    const users = await getUserById(userId);
-    const user_info = users[0];
-
-    if (user_info.dailyMessageRemaining <= 0) {
-      if (user_info.tier === "free") {
-        console.warn(`User ${user_info.email} blocked: message limit exceeded`);
-        return new Response(
-          `Free Tier limit of ${process.env.FREE_USER_MESSAGE_LIMIT} messages/day reached! Upgrade to PRO for more usage and other perks!`,
-          { status: 403 }
-        );
-      } else {
-        console.warn(`User ${user_info.email} reached high demand limits.`);
-        return new Response(
-          `We're experiencing exceptionally high demand. Please hang tight as we work on scaling our systems!`,
-          { status: 403 }
-        );
-      }
-    }
   }
 
   if (!chat) {
@@ -121,7 +102,7 @@ export async function POST(request: Request) {
       return userMessage.content.slice(0, 80);
     });
     logInfo("Generated chat title: " + title);
-    await saveChat({ id, userId, title });
+    await saveChat({ id, userId: session.user.id, title });
     logInfo("New chat saved with id: " + id);
   } else {
     logInfo("Existing chat found with id: " + id);
@@ -179,7 +160,7 @@ export async function POST(request: Request) {
           logObjects("Response messages:", response);
           logObjects("Model reasoning:", reasoning);
 
-          if (userId) {
+          if (session.user?.id) {
             try {
               const sanitizedResponseMessages = sanitizeResponseMessages({
                 messages: response.messages,
@@ -235,10 +216,8 @@ export async function POST(request: Request) {
                 })),
               });
               logInfo("Response messages saved to database.");
-              if (!isGuest) {
-                await decrementRemainingMessageCount(userId);
-                logInfo("User's remaining message count decremented.");
-              }
+              await decrementRemainingMessageCount(session.user.id);
+              logInfo("User's remaining message count decremented.");
             } catch (error) {
               Sentry.captureException(error);
               console.error("Failed to save chat", error);

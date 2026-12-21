@@ -5,7 +5,6 @@ import { and, asc, desc, eq, gt, gte, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as Sentry from "@sentry/nextjs";
-import { GUEST_DAILY_TOTAL_LIMIT, GUEST_MESSAGE_LIMIT } from "@/lib/guest";
 import {
   user,
   chat,
@@ -477,45 +476,9 @@ export async function decrementRemainingMessageCount(userId: string) {
 }
 export async function resetRemainingMessageCountForEveryone() {
   await db.update(user).set({
-    dailyMessageRemaining: sql`CASE WHEN tier = 'free' THEN ${process.env.FREE_USER_MESSAGE_LIMIT} WHEN tier = 'pro' THEN ${process.env.PRO_USER_MESSAGE_LIMIT} WHEN tier = 'guest' THEN ${GUEST_MESSAGE_LIMIT} ELSE ${user.dailyMessageRemaining} END`,
+    dailyMessageRemaining: sql`CASE WHEN tier = 'free' THEN ${process.env.FREE_USER_MESSAGE_LIMIT} WHEN tier = 'pro' THEN ${process.env.PRO_USER_MESSAGE_LIMIT} ELSE ${user.dailyMessageRemaining} END`,
   });
 }
-
-/**
- * Takes one message from a guest's daily allowance, creating the guest on first
- * use. Counted before the model runs, so parallel requests cannot overspend.
- */
-export async function claimGuestMessage(
-  guestId: string
-): Promise<"ok" | "guest-limit" | "total-limit"> {
-  const [{ used }] = await db
-    .select({
-      used: sql<number>`COALESCE(SUM(${GUEST_MESSAGE_LIMIT}::int - ${user.dailyMessageRemaining}), 0)::int`,
-    })
-    .from(user)
-    .where(eq(user.tier, "guest"));
-  if (used >= GUEST_DAILY_TOTAL_LIMIT) return "total-limit";
-
-  await db
-    .insert(user)
-    .values({
-      id: guestId,
-      tier: "guest",
-      dailyMessageRemaining: GUEST_MESSAGE_LIMIT,
-    })
-    .onConflictDoNothing({ target: user.id });
-
-  const claimed = await db
-    .update(user)
-    .set({
-      dailyMessageRemaining: sql`${user.dailyMessageRemaining} - 1`,
-      messageCount: sql`${user.messageCount} + 1`,
-    })
-    .where(and(eq(user.id, guestId), gt(user.dailyMessageRemaining, 0)))
-    .returning({ id: user.id });
-  return claimed.length > 0 ? "ok" : "guest-limit";
-}
-
 
 export async function getMessageCount(userId: string): Promise<number> {
   const result = await db

@@ -2,6 +2,8 @@
 
 import type { ChatRequestOptions, CreateMessage, Message } from "ai";
 import type { SearchGroupId } from "@javin/shared/lib/utils/utils";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { useLocalStorage } from "usehooks-ts";
 
 interface SuggestedActionsProps {
@@ -61,9 +63,15 @@ export function SuggestedActions({
     "on_chain"
   );
 
+  const router = useRouter();
+
   const ask = (prompt: string) => {
-    // Guest chats can't be reopened by URL, so guests stay on the homepage.
-    if (isLoggedIn) window.history.replaceState({}, "", `/chat/${chatId}`);
+    if (!isLoggedIn) {
+      router.push("/login");
+      toast.error("Please login to continue", { position: "bottom-center" });
+      return;
+    }
+    window.history.replaceState({}, "", `/chat/${chatId}`);
 
     // These questions need the on-chain tools, whichever mode was last used.
     setChatMode("on_chain");

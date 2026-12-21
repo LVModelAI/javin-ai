@@ -138,7 +138,7 @@ export function Chat({
         {messages.length === 0 && !isReadonly && (
           <SuggestedActions
             chatId={id}
-            isLoggedIn={!!user}
+            isLoggedIn={!!user?.email}
             setSelectedGroup={setSelectedGroup}
             append={append}
           />
