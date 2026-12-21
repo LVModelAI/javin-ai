@@ -20,8 +20,10 @@ export function SidebarToggle({
       <TooltipTrigger asChild>
         <Button
           onClick={toggleSidebar}
-          variant="outline"
-          className="md:px-2 md:h-fit"
+          variant="ghost"
+          size="icon"
+          aria-label="Toggle sidebar"
+          className="rounded-lg text-muted-foreground"
         >
           <SidebarLeftIcon size={16} />
         </Button>

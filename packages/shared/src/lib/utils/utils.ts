@@ -220,8 +220,8 @@ export const searchGroups: SearchGroup[] = [
 
   {
     id: "on_chain" as const,
-    name: "On Chain",
-    description: "Indepth onchain analysis",
+    name: "On-chain",
+    description: "In-depth on-chain analysis",
     icon: Network,
     img: "",
   },

@@ -14,7 +14,6 @@ import { User } from "next-auth";
 import { SidebarUserNav } from "./sidebar-user-nav";
 import { Message } from "ai";
 import { useTheme } from "next-themes";
-import TextStrip from "./text-strip";
 
 function PureChatHeader({
   chatId,
@@ -38,8 +37,8 @@ function PureChatHeader({
   const { width: windowWidth } = useWindowSize();
   // console.log("user in chat header", user);
   return (
-    <div className="flex flex-col">
-      <header className="flex sticky top-0 bg-background py-1.5 items-center px-2 md:px-2 gap-2">
+    <div className="flex flex-col shrink-0 sticky top-0 z-10">
+      <header className="flex bg-background py-2 items-center px-2 md:px-3 gap-2">
         <div className="flex items-center justify-start gap-2 w-full">
           <SidebarToggle />
 
@@ -48,18 +47,18 @@ function PureChatHeader({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
-                    variant="outline"
-                    className="order-2 md:order-1 md:px-2 px-2 md:h-fit ml-auto md:ml-0"
+                    variant="ghost"
+                    className="rounded-lg px-3 text-muted-foreground"
                     onClick={() => {
                       router.push("/");
                       router.refresh();
                     }}
                   >
                     <PlusIcon />
-                    <span className="sr-only md:not-sr-only">New Chat</span>
+                    <span className="sr-only md:not-sr-only">New chat</span>
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>New Chat</TooltipContent>
+                <TooltipContent>New chat</TooltipContent>
               </Tooltip>
             )}
           </div>
@@ -90,15 +89,14 @@ function PureChatHeader({
         {/* REPLACE TEXT WITH THE ACTUAL LOGO WHEN YOU GET ONE WITH WHITE TEXT */}
         {/* <Image src={"/javin-logo.png"} width={100} height={30} alt="Javin.ai" /> */}
 
-        <div className="flex justify-end items-center w-full">
+        <div className="flex justify-end items-center gap-1 w-full">
           <Button
-            variant="link"
-            className=""
+            variant="ghost"
+            className="rounded-lg px-3 text-muted-foreground"
             onClick={() => {
               router.push("/verify");
               router.refresh();
             }}
-            size={"sm"}
           >
             <span className="">Verify</span>
           </Button>
@@ -119,15 +117,14 @@ function PureChatHeader({
                 <SidebarUserNav user={user} />
               </div>
             ) : (
-              <button
-                type="button"
-                className="border py-1 rounded bg-gray-900 dark:bg-zinc-50 text-white dark:text-black font-semibold text-sm px-3"
+              <Button
+                className="rounded-lg font-semibold"
                 onClick={() => {
                   router.push("/login");
                 }}
               >
-                Login
-              </button>
+                Log in
+              </Button>
             )}
           </div>
         </div>
@@ -140,7 +137,6 @@ function PureChatHeader({
         />
       )} */}
       </header>
-      <TextStrip />
     </div>
   );
 }

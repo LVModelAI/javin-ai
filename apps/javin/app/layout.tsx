@@ -32,7 +32,7 @@ export const viewport = {
 };
 
 const LIGHT_THEME_COLOR = "hsl(0 0% 100%)";
-const DARK_THEME_COLOR = "hsl(240deg 10% 3.92%)";
+const DARK_THEME_COLOR = "hsl(240 6% 7%)";
 const THEME_COLOR_SCRIPT = `\
 (function() {
   var html = document.documentElement;

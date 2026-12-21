@@ -12,6 +12,7 @@ import {
 } from "@javin/shared/lib/utils/utils";
 import { MultimodalInput } from "./Input/multimodal-input";
 import { Messages } from "./messages";
+import { SuggestedActions } from "./suggested-actions";
 import { VisibilityType } from "./visibility-selector";
 import { toast } from "sonner";
 import { User } from "next-auth";
@@ -71,7 +72,11 @@ export function Chat({
 
   return (
     <>
-      <div className="flex flex-col min-w-0 h-dvh bg-background">
+      <div
+        className={`flex flex-col min-w-0 h-dvh bg-background ${
+          messages.length === 0 ? "overflow-y-auto custom-scrollbar" : ""
+        }`}
+      >
         <InstallPrompt />
         <ChatHeader
           messages={messages}
@@ -81,7 +86,7 @@ export function Chat({
           isReadonly={isReadonly}
           user={user}
         />
-        {messages.length == 0 && <div className=" h-[15vh]"></div>}
+        {messages.length == 0 && <div className="h-[4vh] md:h-[7vh] shrink-0" />}
         <Messages
           chatId={id}
           isLoading={isLoading}
@@ -93,7 +98,7 @@ export function Chat({
           reload={reload}
           isReadonly={isReadonly}
         />
-        <form className="flex flex-col mx-auto px-4 pb-4 md:pb-6 gap-2 w-full md:max-w-3xl">
+        <form className="flex flex-col shrink-0 mx-auto px-4 pb-4 md:pb-6 gap-2 w-full md:max-w-3xl">
           {!isReadonly && (
             <MultimodalInput
               chatId={id}
@@ -130,6 +135,14 @@ export function Chat({
             </div>
           )} */}
         </form>
+        {messages.length === 0 && !isReadonly && (
+          <SuggestedActions
+            chatId={id}
+            isLoggedIn={!!user?.email}
+            setSelectedGroup={setSelectedGroup}
+            append={append}
+          />
+        )}
       </div>
 
       {/* <Block

@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Button } from "../ui/button";
-import { CheckCircleFillIcon } from "../icons";
+import { CheckCircleFillIcon, ChevronDownIcon } from "../icons";
 import Image from "next/image";
 import { LucideProps } from "lucide-react";
 
@@ -67,27 +67,29 @@ const SelectionContent = ({
         <DropdownMenuTrigger
           asChild
           className={cn(
-            "w-fit data-[state=open]:bg-accent bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-200 data-[state=open]:text-accent-foreground rounded-full"
+            "w-fit data-[state=open]:bg-accent bg-transparent border data-[state=open]:text-accent-foreground rounded-[9px]"
           )}
         >
           <Button
             variant="outline"
-            className="h-[34px] w-[34px] p-1"
+            className="h-[32px] md:h-[34px] px-2 gap-1.5"
           >
             {selectedGroup?.img ? (
               <img
                 src={selectedGroup.img || ""}
-                alt="icon"
-                className="rounded-full w-full h-full object-contain"
+                alt=""
+                className="rounded-full size-5 object-contain"
               />
             ) : (
-              Icon && <Icon height={25} width={25} />
+              Icon && <Icon className="size-4" />
             )}
+            {selectedGroup?.name}
+            <ChevronDownIcon />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
-          className="min-w-[300px] max-h-72 overflow-scroll custom-scrollbar bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-200"
+          className="min-w-[300px] max-h-72 overflow-scroll custom-scrollbar bg-popover border text-popover-foreground"
         >
           {searchGroups.map((group) => {
             const IconLocal = group.icon;

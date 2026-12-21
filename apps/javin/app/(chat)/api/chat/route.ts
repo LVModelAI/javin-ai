@@ -87,9 +87,20 @@ export async function POST(request: Request) {
   // logObjects("Most recent user message:", userMessage);
 
   const chat = await getChatById({ id });
+  if (chat && chat.userId !== session.user.id) {
+    return new Response("Chat not found", { status: 404 });
+  }
+
   if (!chat) {
     logInfo("No existing chat found. Generating a new chat title.");
-    const title = await generateTitleFromUserMessage({ message: userMessage });
+    // A title is cosmetic, so a failure here must not cost the user their answer.
+    const title = await generateTitleFromUserMessage({
+      message: userMessage,
+    }).catch((error) => {
+      Sentry.captureException(error);
+      console.error("Failed to generate chat title", error);
+      return userMessage.content.slice(0, 80);
+    });
     logInfo("Generated chat title: " + title);
     await saveChat({ id, userId: session.user.id, title });
     logInfo("New chat saved with id: " + id);

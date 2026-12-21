@@ -65,7 +65,8 @@ function PureStopButton({
 }) {
   return (
     <Button
-      className="rounded-full p-1.5 h-fit border dark:border-zinc-600"
+      aria-label="Stop answering"
+      className="rounded-[10px] size-9 p-0"
       onClick={(event) => {
         event.preventDefault();
         stop();
@@ -90,7 +91,8 @@ function PureSendButton({
 }) {
   return (
     <Button
-      className="rounded-full p-1.5 h-fit border dark:border-zinc-600"
+      aria-label="Send question"
+      className="rounded-[10px] size-9 p-0 bg-javinOrange text-white hover:bg-javinOrange/90"
       onClick={(event) => {
         event.preventDefault();
         submitForm();
@@ -164,7 +166,6 @@ function PureMultimodalInput({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadQueue, setUploadQueue] = useState<Array<string>>([]);
-  const [isFocused, setIsFocused] = useState(false);
   const router = useRouter();
   useEffect(() => {
     if (textareaRef.current) {
@@ -253,6 +254,8 @@ function PureMultimodalInput({
     setLocalStorageInput,
     width,
     chatId,
+    user,
+    selectedGroup,
   ]);
 
   const uploadFile = async (file: File) => {
@@ -317,14 +320,6 @@ function PureMultimodalInput({
     [setSelectedGroup, setLocalStorageChatMode]
   );
 
-  const handleFocus = () => {
-    setIsFocused(true);
-  };
-
-  const handleBlur = () => {
-    setIsFocused(false);
-  };
-
   const scrollMessagesToBottom = (e: any) => {
     e.preventDefault();
     const el = document.getElementById("chat-scroll");
@@ -363,17 +358,11 @@ function PureMultimodalInput({
           value={input}
           onChange={handleInput}
           // disabled={isLoading}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
           className={cn(
-            "min-h-[72px] w-full resize-none rounded-lg",
-            "text-base leading-relaxed",
-            "bg-neutral-100 dark:bg-neutral-900",
-            "border !border-neutral-200 dark:!border-neutral-700",
-            "focus:!border-neutral-300 dark:focus:!border-neutral-600",
-            isFocused ? "!border-neutral-300 dark:!border-neutral-600" : "",
-            "text-neutral-900 dark:text-neutral-100",
-            "focus:!ring-1 focus:!ring-neutral-300 dark:focus:!ring-neutral-600",
+            "min-h-[72px] w-full resize-none rounded-[14px]",
+            "text-base md:text-base leading-relaxed",
+            "border bg-card text-card-foreground transition-colors",
+            "focus-visible:border-javinOrange focus-visible:ring-0 focus-visible:ring-offset-0",
             "px-4 pt-4 pb-16",
             "overflow-y-auto custom-scrollbar",
             "touch-manipulation"
